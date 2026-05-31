@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aspect Ratio Calculator — Free Online Tool</title>
+<meta name="description" content="Free aspect ratio calculator with presets for YouTube, Instagram, TikTok, Twitter, and more. Instantly calculate width, height, and ratios for any screen or frame size.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: #2a2a38;
+    --accent: #6aff8e;
+    --accent2: #4dccff;
+    --accent3: #ff6a9b;
+    --text: #f0f0f5;
+    --text-muted: #6b6b80;
+    --text-dim: #3a3a50;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(106,255,142,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(106,255,142,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 48px 0 32px;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(106,255,142,0.08);
+    border: 1px solid rgba(106,255,142,0.2);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto 48px;
+  }
+
+  /* Main card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  /* Presets */
+  .presets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .preset-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    background: rgba(106,255,142,0.05);
+  }
+
+  .preset-btn.active {
+    border-color: var(--accent);
+    background: rgba(106,255,142,0.08);
+  }
+
+  .preset-btn.active::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .preset-platform {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .preset-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .preset-ratio {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  /* Inputs */
+  .inputs-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: end;
+    margin-bottom: 24px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .input-group label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .input-wrapper {
+    position: relative;
+  }
+
+  .input-wrapper input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 48px 14px 16px;
+    font-size: 20px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .input-wrapper input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(106,255,142,0.1);
+  }
+
+  .input-wrapper input:focus + .input-unit {
+    color: var(--accent);
+  }
+
+  .input-unit {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    pointer-events: none;
+    transition: color 0.15s;
+  }
+
+  .swap-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 18px;
+    transition: all 0.15s;
+    align-self: flex-end;
+    flex-shrink: 0;
+  }
+
+  .swap-btn:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    transform: rotate(90deg);
+  }
+
+  /* Lock ratio toggle */
+  .lock-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+
+  .toggle input:checked + .toggle-slider {
+    background: rgba(106,255,142,0.15);
+    border-color: var(--accent);
+  }
+
+  .toggle input:checked + .toggle-slider::before {
+    left: calc(100% - 19px);
+    background: var(--accent);
+  }
+
+  .lock-label {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .lock-label strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* Result display */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .result-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+  }
+
+  .result-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .result-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .result-value.accent { color: var(--accent); }
+  .result-value.accent2 { color: var(--accent2); }
+  .result-value.accent3 { color: var(--accent3); }
+
+  /* Visual preview */
+  .preview-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  .preview-area {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    min-height: 200px;
+  }
+
+  .preview-frame {
+    position: relative;
+    background: linear-gradient(135deg, rgba(106,255,142,0.1), rgba(77,204,255,0.1));
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    max-width: 100%;
+  }
+
+  .preview-frame-inner {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    text-align: center;
+    padding: 8px;
+  }
+
+  .preview-dimensions {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Scale calculator */
+  .scale-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 20px;
+  }
+
+  .scale-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .scale-results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .scale-result-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .scale-result-label {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .scale-result-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  /* Info section */
+  .info-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 48px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .info-item h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .info-item p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Copy button */
+  .copy-btn {
+    background: rgba(106,255,142,0.08);
+    border: 1px solid rgba(106,255,142,0.2);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover {
+    background: rgba(106,255,142,0.15);
+  }
+
+  .copy-btn.copied {
+    color: var(--accent2);
+    border-color: var(--accent2);
+  }
+
+  /* Section heading row */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .inputs-row {
+      grid-template-columns: 1fr auto 1fr;
+    }
+    .result-grid {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .presets-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .scale-inputs, .scale-results {
+      grid-template-columns: 1fr;
+    }
+    .card { padding: 20px; }
+    .preview-section { padding: 20px; }
+    .scale-section { padding: 20px; }
+    .info-section { padding: 20px; }
+  }
+
+  @media (max-width: 400px) {
+    .result-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card, .preview-section, .scale-section, .info-section {
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .preview-section { animation-delay: 0.05s; }
+  .scale-section { animation-delay: 0.1s; }
+  .info-section { animation-delay: 0.15s; }
+
+  /* Error state */
+  .input-wrapper input.error {
+    border-color: var(--accent3);
+    box-shadow: 0 0 0 3px rgba(255,106,155,0.1);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="badge">Free Tool · No Signup · Instant Results</div>
+    <h1>Aspect Ratio<br><span>Calculator</span></h1>
+    <p class="subtitle">Calculate width, height & ratios for any screen. Includes presets for every major platform — YouTube, TikTok, Instagram, and more.</p>
+  </header>
+
+  <!-- Main Calculator -->
+  <div class="card">
+    <div class="card-title">Platform Presets</div>
+    <div class="presets-grid" id="presetsGrid"></div>
+
+    <hr class="divider">
+
+    <div class="card-title">Enter Dimensions</div>
+    <div class="inputs-row">
+      <div class="input-group">
+        <label>Width</label>
+        <div class="input-wrapper">
+          <input type="number" id="width" value="1920" min="1" max="99999" placeholder="1920">
+          <span class="input-unit">px</span>
+        </div>
+      </div>
+
+      <button class="swap-btn" id="swapBtn" title="Swap width & height">⇄</button>
+
+      <div class="input-group">
+        <label>Height</label>
+        <div class="input-wrapper">
+          <input type="number" id="height" value="1080" min="1" max="99999" placeholder="1080">
+          <span class="input-unit">px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lock-row">
+      <label class="toggle">
+        <input type="checkbox" id="lockRatio" checked>
+        <span class="toggle-slider"></span>
+      </label>
+      <span class="lock-label"><strong>Lock ratio</strong> — adjusting one dimension auto-updates the other</span>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-card">
+        <div class="result-label">Ratio</div>
+        <div class="result-value accent" id="ratioDisplay">16:9</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Decimal</div>
+        <div class="result-value accent2" id="decimalDisplay">1.778</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Megapixels</div>
+        <div class="result-value accent3" id="mpDisplay">2.07 MP</div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="copy-btn" id="copyRatio">Copy ratio</button>
+      <button class="copy-btn" id="copyDimensions">Copy dimensions</button>
+    </div>
+  </div>
+
+  <!-- Visual Preview -->
+  <div class="preview-section">
+    <div class="section-header">
+      <div class="card-title" style="margin:0">Visual Preview</div>
+      <span id="previewLabel" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted)"></span>
+    </div>
+    <div class="preview-area">
+      <div style="position:relative; display:flex; align-items:center; justify-content:center; width:100%; padding-bottom:32px;">
+        <div class="preview-frame" id="previewFrame">
+          <div class="preview-frame-inner" id="previewText">16:9</div>
+          <span class="preview-dimensions" id="previewDims">1920 × 1080 px</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scale Calculator -->
+  <div class="scale-section">
+    <div class="card-title">Scale to New Size</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px;">Enter a target width or height — the other dimension is calculated automatically to preserve your ratio.</p>
+    <div class="scale-inputs">
+      <div class="input-group">
+        <label>Target Width</label>
+        <div class="input-wrapper">
+          <input type="number" id="scaleW" placeholder="e.g. 1280" min="1">
+          <span class="input-unit">px</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Target Height</label>
+        <div class="input-wrapper">
+          <input type="number" id="scaleH" placeholder="e.g. 720" min="1">
+          <span class="input-unit">px</span>
+        </div>
+      </div>
+    </div>
+    <div class="scale-results" id="scaleResults">
+      <div class="scale-result-item">
+        <span class="scale-result-label">Scaled width</span>
+        <span class="scale-result-value" id="scaledW">—</span>
+      </div>
+      <div class="scale-result-item">
+        <span class="scale-result-label">Scaled height</span>
+        <span class="scale-result-value" id="scaledH">—</span>
+      </div>
+      <div class="scale-result-item">
+        <span class="scale-result-label">Scale factor</span>
+        <span class="scale-result-value" id="scaleFactor">—</span>
+      </div>
+      <div class="scale-result-item">
+        <span class="scale-result-label">Total pixels</span>
+        <span class="scale-result-value" id="scalePixels">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Section -->
+  <div class="info-section">
+    <div class="card-title">Common Aspect Ratios Explained</div>
+    <div class="info-grid">
+      <div class="info-item">
+        <h3>16:9 — Widescreen</h3>
+        <p>The global standard for HD video, YouTube, TV broadcasts, and most monitors. 1920×1080 and 3840×2160 (4K) both use this ratio.</p>
+      </div>
+      <div class="info-item">
+        <h3>9:16 — Vertical Video</h3>
+        <p>The dominant format for TikTok, Instagram Reels, and YouTube Shorts. Flipped widescreen designed for mobile-first viewing.</p>
+      </div>
+      <div class="info-item">
+        <h3>1:1 — Square</h3>
+        <p>Instagram's original format, still heavily used for feed posts, profile pictures, and thumbnail designs. Equal width and height.</p>
+      </div>
+      <div class="info-item">
+        <h3>4:5 — Portrait</h3>
+        <p>Instagram's recommended portrait format for feed posts. Slightly taller than square, takes up more screen real estate in feeds.</p>
+      </div>
+      <div class="info-item">
+        <h3>4:3 — Classic</h3>
+        <p>The old TV standard and still common in photography. Most iPad and tablet screens use this ratio or a close variant.</p>
+      </div>
+      <div class="info-item">
+        <h3>21:9 — Ultrawide</h3>
+        <p>Used by ultrawide monitors and cinematic productions. Gives a distinctly cinematic look with wide horizontal field of view.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container">
+    Free to use · No data collected · Works entirely in your browser
+  </div>
+</footer>
+
+<script>
+  // Platform presets data
+  const presets = [
+    { platform: 'YouTube', name: 'Standard', w: 16, h: 9 },
+    { platform: 'YouTube', name: 'Shorts', w: 9, h: 16 },
+    { platform: 'Instagram', name: 'Square', w: 1, h: 1 },
+    { platform: 'Instagram', name: 'Portrait', w: 4, h: 5 },
+    { platform: 'Instagram', name: 'Story', w: 9, h: 16 },
+    { platform: 'TikTok', name: 'Video', w: 9, h: 16 },
+    { platform: 'Twitter/X', name: 'Post', w: 16, h: 9 },
+    { platform: 'Twitter/X', name: 'Header', w: 3, h: 1 },
+    { platform: 'Facebook', name: 'Post', w: 1200, h: 630 },
+    { platform: 'LinkedIn', name: 'Post', w: 1200, h: 627 },
+    { platform: 'Cinema', name: 'Standard', w: 21, h: 9 },
+    { platform: 'Photo', name: 'Classic', w: 4, h: 3 },
+  ];
+
+  const widthInput = document.getElementById('width');
+  const heightInput = document.getElementById('height');
+  const lockRatio = document.getElementById('lockRatio');
+  const ratioDisplay = document.getElementById('ratioDisplay');
+  const decimalDisplay = document.getElementById('decimalDisplay');
+  const mpDisplay = document.getElementById('mpDisplay');
+  const previewFrame = document.getElementById('previewFrame');
+  const previewText = document.getElementById('previewText');
+  const previewDims = document.getElementById('previewDims');
+  const previewLabel = document.getElementById('previewLabel');
+  const scaleW = document.getElementById('scaleW');
+  const scaleH = document.getElementById('scaleH');
+
+  let activePreset = null;
+
+  // Build presets
+  const grid = document.getElementById('presetsGrid');
+  presets.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.innerHTML = `
+      <div class="preset-platform">${p.platform}</div>
+      <div class="preset-name">${p.name}</div>
+      <div class="preset-ratio">${p.w}:${p.h}</div>
+    `;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activePreset = p;
+      // Set to canonical pixel size for this ratio
+      const base = lcm(p.w, p.h);
+      const scale = Math.max(1, Math.round(1280 / p.w));
+      widthInput.value = p.w * scale;
+      heightInput.value = p.h * scale;
+      previewLabel.textContent = `${p.platform} · ${p.name}`;
+      calculate();
+    });
+    grid.appendChild(btn);
+  });
+
+  // GCD / LCM helpers
+  function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+  function lcm(a, b) { return (a * b) / gcd(a, b); }
+
+  function simplifyRatio(w, h) {
+    const g = gcd(Math.round(w), Math.round(h));
+    return [Math.round(w / g), Math.round(h / g)];
+  }
+
+  function calculate() {
+    const w = parseFloat(widthInput.value);
+    const h = parseFloat(heightInput.value);
+
+    if (!w || !h || w <= 0 || h <= 0) return;
+
+    const [rw, rh] = simplifyRatio(w, h);
+    const decimal = (w / h).toFixed(3);
+    const mp = ((w * h) / 1_000_000).toFixed(2);
+
+    ratioDisplay.textContent = `${rw}:${rh}`;
+    decimalDisplay.textContent = decimal;
+    mpDisplay.textContent = `${mp} MP`;
+
+    updatePreview(w, h, rw, rh);
+    updateScale();
+  }
+
+  function updatePreview(w, h, rw, rh) {
+    const maxW = 320;
+    const maxH = 220;
+    let pw, ph;
+
+    if (w / h > maxW / maxH) {
+      pw = maxW;
+      ph = Math.round(maxW * h / w);
+    } else {
+      ph = maxH;
+      pw = Math.round(maxH * w / h);
+    }
+
+    pw = Math.max(pw, 40);
+    ph = Math.max(ph, 40);
+
+    previewFrame.style.width = pw + 'px';
+    previewFrame.style.height = ph + 'px';
+    previewText.textContent = `${rw}:${rh}`;
+    previewDims.textContent = `${Math.round(w)} × ${Math.round(h)} px`;
+  }
+
+  function updateScale() {
+    const w = parseFloat(widthInput.value);
+    const h = parseFloat(heightInput.value);
+    const sw = parseFloat(scaleW.value);
+    const sh = parseFloat(scaleH.value);
+
+    if (!w || !h) return;
+
+    if (sw && sw > 0) {
+      const newH = Math.round(sw * h / w);
+      document.getElementById('scaledW').textContent = Math.round(sw) + ' px';
+      document.getElementById('scaledH').textContent = newH + ' px';
+      document.getElementById('scaleFactor').textContent = (sw / w).toFixed(3) + '×';
+      document.getElementById('scalePixels').textContent = formatMP(sw * newH);
+    } else if (sh && sh > 0) {
+      const newW = Math.round(sh * w / h);
+      document.getElementById('scaledW').textContent = newW + ' px';
+      document.getElementById('scaledH').textContent = Math.round(sh) + ' px';
+      document.getElementById('scaleFactor').textContent = (sh / h).toFixed(3) + '×';
+      document.getElementById('scalePixels').textContent = formatMP(newW * sh);
+    }
+  }
+
+  function formatMP(pixels) {
+    const mp = pixels / 1_000_000;
+    return mp >= 1 ? mp.toFixed(2) + ' MP' : Math.round(pixels / 1000) + 'K px';
+  }
+
+  // Lock ratio logic
+  let lockingFromW = false;
+  let lockingFromH = false;
+
+  widthInput.addEventListener('input', () => {
+    if (lockRatio.checked && !lockingFromH) {
+      const w = parseFloat(widthInput.value);
+      const h = parseFloat(heightInput.value);
+      if (w && h) {
+        const origW = parseFloat(widthInput.dataset.prev || w);
+        const origH = parseFloat(heightInput.dataset.prev || h);
+        const ratio = origW / origH;
+        lockingFromW = true;
+        heightInput.value = Math.round(w / ratio);
+        lockingFromW = false;
+      }
+    }
+    widthInput.dataset.prev = widthInput.value;
+    heightInput.dataset.prev = heightInput.value;
+    clearActivePreset();
+    calculate();
+  });
+
+  heightInput.addEventListener('input', () => {
+    if (lockRatio.checked && !lockingFromW) {
+      const w = parseFloat(widthInput.value);
+      const h = parseFloat(heightInput.value);
+      if (w && h) {
+        const origW = parseFloat(widthInput.dataset.prev || w);
+        const origH = parseFloat(heightInput.dataset.prev || h);
+        const ratio = origW / origH;
+        lockingFromH = true;
+        widthInput.value = Math.round(h * ratio);
+        lockingFromH = false;
+      }
+    }
+    widthInput.dataset.prev = widthInput.value;
+    heightInput.dataset.prev = heightInput.value;
+    clearActivePreset();
+    calculate();
+  });
+
+  function clearActivePreset() {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    previewLabel.textContent = '';
+    activePreset = null;
+  }
+
+  // Swap button
+  document.getElementById('swapBtn').addEventListener('click', () => {
+    const w = widthInput.value;
+    widthInput.value = heightInput.value;
+    heightInput.value = w;
+    widthInput.dataset.prev = widthInput.value;
+    heightInput.dataset.prev = heightInput.value;
+    calculate();
+  });
+
+  // Scale inputs
+  scaleW.addEventListener('input', () => {
+    scaleH.value = '';
+    updateScale();
+  });
+
+  scaleH.addEventListener('input', () => {
+    scaleW.value = '';
+    updateScale();
+  });
+
+  // Copy buttons
+  document.getElementById('copyRatio').addEventListener('click', function() {
+    navigator.clipboard.writeText(ratioDisplay.textContent).then(() => {
+      this.textContent = 'Copied!';
+      this.classList.add('copied');
+      setTimeout(() => {
+        this.textContent = 'Copy ratio';
+        this.classList.remove('copied');
+      }, 1500);
+    });
+  });
+
+  document.getElementById('copyDimensions').addEventListener('click', function() {
+    const dims = `${widthInput.value}×${heightInput.value}`;
+    navigator.clipboard.writeText(dims).then(() => {
+      this.textContent = 'Copied!';
+      this.classList.add('copied');
+      setTimeout(() => {
+        this.textContent = 'Copy dimensions';
+        this.classList.remove('copied');
+      }, 1500);
+    });
+  });
+
+  // Init
+  widthInput.dataset.prev = widthInput.value;
+  heightInput.dataset.prev = heightInput.value;
+  calculate();
+
+  // Mark YouTube Standard as active on load
+  document.querySelector('.preset-btn').classList.add('active');
+  previewLabel.textContent = 'YouTube · Standard';
+</script>
+
+</body>
+</html>
